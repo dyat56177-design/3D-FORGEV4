@@ -5,6 +5,9 @@ on:
     paths: ['Forge3D-Studio-Complete.zip']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,3 +45,12 @@ jobs:
           name: Forge3D-Studio-debug-apk
           path: ${{ env.ROOT }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Commit source hasil ekstrak
+        continue-on-error: true
+        run: |
+          rsync -a --exclude '.github' --exclude 'build' --exclude '.gradle' --exclude 'node_modules' "$ROOT"/ ./
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git rm -q --cached Forge3D-Studio-Complete.zip || true
+          git add -A -- . ':!Forge3D-Studio-Complete.zip'
+          git commit -m "Extract Forge3D Studio source" && git push
